@@ -20,9 +20,9 @@ def human_session(target_x, target_y, start_x=None, start_y=None,
     w = 30 # target width
     a, b = 100, 150
     T = a + b * math.log2(2 * dist / w)
-    T = max(200, T)
+    T = float(max(200.0, T))
     T += np.random.normal(0, max(1.0, T * 0.1))
-    T = max(100, T)
+    T = float(max(100.0, T))
 
     # Minimum jerk profile
     def min_jerk(t, T, x0, xf):
@@ -46,23 +46,21 @@ def human_session(target_x, target_y, start_x=None, start_y=None,
         
         # Add physiological tremor (8-12Hz)
         freq = random.uniform(8, 12)
-        amp = random.uniform(0.5, 2.0) # Increased jitter
+        amp = random.uniform(0.5, 2.5) # Dynamic tremor
         tx += amp * math.sin(2 * math.pi * freq * t / 1000 + random.random())
         ty += amp * math.sin(2 * math.pi * freq * t / 1000 + random.random())
         
-        # Add random micro-jitter
-        tx += np.random.normal(0, 0.2)
-        ty += np.random.normal(0, 0.2)
-        
+        # Micro-pauses (10-30ms) - 5% chance per event
+        if random.random() < 0.05:
+            t += random.uniform(10, 30)
+            
         events.append({
             't': float(t_start + t),
             'ev': 'mm',
             'x': float(tx),
             'y': float(ty),
             'b': 0,
-            'tgt': 'BODY',
-            'dx': float(tx - current_x),
-            'dy': float(ty - current_y)
+            'tgt': 'BODY'
         })
         current_x, current_y = tx, ty
 

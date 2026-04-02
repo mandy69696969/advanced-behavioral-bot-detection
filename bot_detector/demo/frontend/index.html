@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BotDetector AI | SaaS Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="logo">BotDetector<span>AI</span></div>
+            <nav>
+                <div class="nav-item active">Dashboard</div>
+                <div class="nav-item">Analytics</div>
+                <div class="nav-item">API Keys</div>
+                <div class="nav-item">Settings</div>
+            </nav>
+            <div class="status-card">
+                <div class="status-dot"></div>
+                <span>System: Online</span>
+            </div>
+        </aside>
+
+        <main class="content">
+            <header>
+                <h1>Live Detection Sandbox</h1>
+                <div class="api-info">API Key: <span id="api-key-display">demo-key-123</span></div>
+            </header>
+
+            <div class="grid-layout">
+                <!-- Sandbox Area -->
+                <div class="card sandbox">
+                    <div class="card-header">
+                        <h2>Interaction Canvas</h2>
+                        <div class="controls">
+                            <button id="sim-human" class="btn secondary">Human Flow</button>
+                            <button id="sim-naive" class="btn danger">Naive Bot</button>
+                            <button id="sim-bezier" class="btn warning">Bezier Bot</button>
+                            <button id="clear-canvas" class="btn outline">Clear</button>
+                        </div>
+                    </div>
+                    <div class="canvas-wrapper">
+                        <canvas id="mouse-canvas"></canvas>
+                        <div id="interaction-target">CLICK ME</div>
+                    </div>
+                    <div class="canvas-footer">
+                        <span id="coord-display">X: 0, Y: 0</span>
+                        <span id="event-count">Events: 0</span>
+                    </div>
+                </div>
+
+                <!-- Results Panel -->
+                <div class="card results">
+                    <div class="card-header">
+                        <h2>Real-time Analysis</h2>
+                    </div>
+                    <div id="loading-overlay" class="hidden">
+                        <div class="spinner"></div>
+                        <p>Analyzing behavioral patterns...</p>
+                    </div>
+                    <div class="result-display">
+                        <div class="score-meter">
+                            <svg viewBox="0 0 100 50">
+                                <path d="M 10 45 A 35 35 0 0 1 90 45" fill="none" stroke="#e2e8f0" stroke-width="8" stroke-linecap="round"/>
+                                <path id="score-arc" d="M 10 45 A 35 35 0 0 1 10 45" fill="none" stroke="#10b981" stroke-width="8" stroke-linecap="round"/>
+                            </svg>
+                            <div class="score-value" id="score-val">0.00</div>
+                        </div>
+                        
+                        <div class="decision-badge" id="decision-badge">PENDING</div>
+                        
+                        <div class="metrics-list">
+                            <div class="metric">
+                                <span class="label">Agent Type</span>
+                                <span class="value" id="agent-type">-</span>
+                            </div>
+                            <div class="metric">
+                                <span class="label">Confidence</span>
+                                <span class="value" id="confidence">-</span>
+                            </div>
+                            <div class="metric">
+                                <span class="label">Latency</span>
+                                <span class="value" id="latency">-</span>
+                            </div>
+                            <div class="metric">
+                                <span class="label">Risk Level</span>
+                                <span class="value" id="risk-level">-</span>
+                            </div>
+                        </div>
+
+                        <div class="rationale-box">
+                            <strong>Rationale:</strong>
+                            <p id="rationale-text">Move your mouse on the canvas and click the target to analyze interaction.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Dashboard -->
+                <div class="card full-width stats">
+                    <div class="card-header">
+                        <h2>SaaS Usage & Analytics</h2>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-label">Total Sessions</div>
+                            <div class="stat-value" id="stat-total">0</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Blocked Bots</div>
+                            <div class="stat-value text-danger" id="stat-blocks">0</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Avg. Latency</div>
+                            <div class="stat-value" id="stat-latency">0ms</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Usage quota</div>
+                            <div class="stat-value" id="stat-quota">14%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="sdk/mouse_sdk.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

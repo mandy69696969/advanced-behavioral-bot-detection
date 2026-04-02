@@ -1,6 +1,7 @@
 {
   "train": {
     "(0, 'human')": 3500,
+    "(0, 'real_human_balabit')": 21,
     "(1, 'bezier')": 875,
     "(1, 'jittered')": 875,
     "(1, 'naive')": 875,
@@ -8,16 +9,18 @@
   },
   "val": {
     "(0, 'human')": 750,
+    "(0, 'real_human_balabit')": 5,
     "(1, 'bezier')": 187,
     "(1, 'jittered')": 188,
     "(1, 'naive')": 187,
-    "(1, 'replay')": 188
+    "(1, 'replay')": 187
   },
   "test": {
     "(0, 'human')": 750,
+    "(0, 'real_human_balabit')": 4,
     "(1, 'bezier')": 188,
     "(1, 'jittered')": 187,
     "(1, 'naive')": 188,
-    "(1, 'replay')": 187
+    "(1, 'replay')": 188
   }
 }

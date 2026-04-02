@@ -1,7 +1,23 @@
 # Data files
-*.csv
-*.pkl
-*.pt
+bot_detector/data/train_data.csv
+bot_detector/data/val_data.csv
+bot_detector/data/test_data.csv
+bot_detector/data/raw_sequences.npy
+# Keep verification samples
+!bot_detector/data/balabit_human_sample.csv
+
+# Keep models for out-of-the-box functionality
+!bot_detector/models/*.pkl
+!bot_detector/models/*.pt
+!bot_detector/models/*.json
+
+# Logs
+*.log
+api_keys.json
+analytics.json
+settings.json
+
+# Python
 __pycache__/
 .pytest_cache/
 .DS_Store

@@ -2,31 +2,48 @@ from pydantic import BaseModel, Field
 from typing import List, Dict, Optional
 
 class MouseEvent(BaseModel):
-    t: float = Field(..., description="Timestamp in ms from session start")
-    ev: str = Field(..., description="Event type: mm|md|mu|cl|sc|wh|ml|me")
-    x: float = Field(default=0.0)
-    y: float = Field(default=0.0)
-    b: int = Field(default=0, description="Mouse buttons bitmask")
-    tgt: str = Field(default="", description="Target element tagName")
-    dx: float = Field(default=0.0, description="movementX")
-    dy: float = Field(default=0.0, description="movementY")
-    sx: Optional[float] = Field(default=None, description="scrollX (scroll events only)")
-    sy: Optional[float] = Field(default=None, description="scrollY (scroll events only)")
+    t: float
+    ev: str
+    x: float
+    y: float
+    b: int
+    tgt: str
+    dx: float = 0.0
+    dy: float = 0.0
+
+class Metadata(BaseModel):
+    url: Optional[str] = None
+    referrer: Optional[str] = None
+    timestamp: int
+
+class Fingerprint(BaseModel):
+    screen_w: int
+    screen_h: int
+    ua: str
+    tz: str
+    lang: str
+    cores: int
+    mem: int
+    touch: bool
 
 class ScoreRequest(BaseModel):
     session_id: str
     events: List[MouseEvent]
-    target_x: float = Field(default=640.0)
-    target_y: float = Field(default=360.0)
-    context: Optional[Dict] = Field(default=None, description="Optional page context")
+    target_x: float
+    target_y: float
+    fingerprint: Optional[Fingerprint] = None
+    metadata: Optional[Metadata] = None
 
 class ScoreResponse(BaseModel):
     session_id: str
-    score: float = Field(..., ge=0.0, le=1.0)
-    stage: str
+    score: float
+    action: str
+    challenge_type: Optional[str] = None
+    rationale: str
+    agent_type: str
+    risk_level: str
+    confidence: float
     triggered_rules: List[str]
-    xgb_score: Optional[float]
-    transformer_score: Optional[float]
-    confidence: str
-    action: str = Field(..., description="pass|flag|challenge|block")
     latency_ms: float
+    fingerprint_hash: str
+    usage_stats: Optional[dict] = None

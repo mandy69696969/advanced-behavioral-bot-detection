@@ -27,6 +27,26 @@ def build_dataset():
     print("Generating human sessions...")
     humans = generate_human_dataset(5000)
     
+    # NEW: Integrate Real Data
+    real_data_path = 'bot_detector/data/balabit_human_sample.csv'
+    if os.path.exists(real_data_path):
+        print("Loading real human data from Balabit sample...")
+        from bot_detector.data.real_data_importer import parse_balabit_csv
+        with open(real_data_path, 'r') as f:
+            real_events = parse_balabit_csv(f.read())
+            # Split long session into multiple segments to augment
+            chunk_size = 30
+            for i in range(0, len(real_events) - chunk_size, chunk_size):
+                segment = real_events[i : i + chunk_size]
+                # Duplicate a few times for stratification stability
+                for _ in range(10):
+                    humans.append({
+                        'events': segment,
+                        'label': 0,
+                        'archetype': 'real_human_balabit'
+                    })
+        print(f"Added {len(humans) - 5000} real human segments (augmented).")
+    
     print("Generating bot sessions...")
     bots = generate_bot_dataset(1250) # 1250 * 4 = 5000
     

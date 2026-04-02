@@ -103,7 +103,7 @@ def train():
     best_val_auc = 0
     
     print("Training Transformer...")
-    for epoch in range(30):
+    for epoch in range(10):
         model.train()
         total_loss = 0
         for x, mask, y in train_loader:

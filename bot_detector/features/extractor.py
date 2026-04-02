@@ -123,25 +123,47 @@ def compute_angular_features(t, x, y) -> Dict:
     ang_vel = np.abs(ang_diff) / dt[:-1]
     
     return {
-        'ang_vel_mean': float(np.mean(ang_vel)),
-        'ang_vel_std': float(np.std(ang_vel)),
-        'ang_vel_max': float(np.max(ang_vel)),
-        'direction_changes': int(np.sum(np.abs(ang_diff) > np.pi/4)),
+        'ang_vel_mean': float(np.mean(ang_vel)) if len(ang_vel) > 0 else 0.0,
+        'ang_vel_std': float(np.std(ang_vel)) if len(ang_vel) > 0 else 0.0,
+        'ang_vel_max': float(np.max(ang_vel)) if len(ang_vel) > 0 else 0.0,
+        'direction_changes': int(np.sum(np.abs(ang_diff) > np.pi/4)) if len(ang_diff) > 0 else 0,
+        'ang_jerk_mean': float(np.mean(np.diff(ang_vel) / (dt[:-2] + 1e-6))) if len(dt) > 2 else 0.0
     }
 
 def compute_spatial_features(t, x, y) -> Dict:
-    if len(t) < 2: return {k: 0.0 for k in ['curvature', 'path_length', 'displacement', 'efficiency', 'x_range', 'y_range', 'aspect_ratio', 'n_direction_changes', 'straightness_idx']}
+    if len(t) < 2: return {k: 0.0 for k in ['curvature', 'path_length', 'displacement', 'efficiency', 'x_range', 'y_range', 'aspect_ratio', 'n_direction_changes', 'straightness_idx', 'max_deviation', 'avg_curvature']}
     
     dx, dy = np.diff(x), np.diff(y)
     dists = np.sqrt(dx**2 + dy**2)
     path_len = np.sum(dists)
     disp = np.sqrt((x[-1] - x[0])**2 + (y[-1] - y[0])**2)
     
+    # Max deviation from straight line
+    if disp > 1e-6:
+        # P1=(x[0], y[0]), P2=(x[-1], y[-1])
+        # Line eq: (y1 – y2)x + (x2 – x1)y + (x1y2 – x2y1) = 0
+        a = y[0] - y[-1]
+        b = x[-1] - x[0]
+        c = x[0]*y[-1] - x[-1]*y[0]
+        dist_to_line = np.abs(a*x + b*y + c) / np.sqrt(a**2 + b**2)
+        max_dev = np.max(dist_to_line)
+    else:
+        max_dev = 0.0
+
     x_range = np.max(x) - np.min(x)
     y_range = np.max(y) - np.min(y)
     
     angles = np.arctan2(dy, dx)
     ang_diff = np.diff(angles)
+    ang_diff[ang_diff > np.pi] -= 2*np.pi
+    ang_diff[ang_diff < -np.pi] += 2*np.pi
+    
+    # Curvature: d_theta / d_s
+    if len(ang_diff) > 0:
+        curv = np.abs(ang_diff) / (dists[:-1] + 1e-6)
+        avg_curv = float(np.mean(curv))
+    else:
+        avg_curv = 0.0
     
     return {
         'curvature': float(path_len / (disp + 1e-6)),
@@ -151,16 +173,22 @@ def compute_spatial_features(t, x, y) -> Dict:
         'x_range': float(x_range),
         'y_range': float(y_range),
         'aspect_ratio': float(x_range / (y_range + 1e-6)),
-        'n_direction_changes': int(np.sum(np.diff(np.sign(ang_diff)) != 0)),
+        'n_direction_changes': int(np.sum(np.abs(ang_diff) > np.pi/8)) if len(ang_diff) > 0 else 0,
         'straightness_idx': float(1 - (path_len - disp) / (path_len + 1e-6)),
+        'max_deviation': float(max_dev),
+        'avg_curvature': avg_curv
     }
 
 def compute_temporal_features(t, x, y) -> Dict:
-    if len(t) < 2: return {k: 0.0 for k in ['duration_ms', 'n_events', 'dt_mean', 'dt_std', 'dt_cv', 'dt_min', 'dt_max', 'dt_skew', 'dt_kurtosis', 'sampling_rate']}
+    if len(t) < 2: return {k: 0.0 for k in ['duration_ms', 'n_events', 'dt_mean', 'dt_std', 'dt_cv', 'dt_min', 'dt_max', 'dt_skew', 'dt_kurtosis', 'sampling_rate', 'pause_frequency']}
     
     dt = np.diff(t)
     dt_mean = np.mean(dt)
     dt_std = np.std(dt)
+    
+    # Pauses (>100ms)
+    pauses = np.sum(dt > 100)
+    duration_s = (t[-1] - t[0]) / 1000.0
     
     return {
         'duration_ms': float(t[-1] - t[0]),
@@ -173,6 +201,7 @@ def compute_temporal_features(t, x, y) -> Dict:
         'dt_skew': float(stats.skew(dt)),
         'dt_kurtosis': float(stats.kurtosis(dt)),
         'sampling_rate': float(1000 / (dt_mean + 1e-6)),
+        'pause_frequency': float(pauses / (duration_s + 1e-6))
     }
 
 def compute_fitts_residual(t, x, y, target_x=640, target_y=360, target_w=30) -> Dict:

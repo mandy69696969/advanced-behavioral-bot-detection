@@ -54,7 +54,7 @@ class BotDetector:
                 'triggered_rules': self.rules.explain(features),
                 'xgb_score': None,
                 'transformer_score': None,
-                'confidence': 'high' if rule_score > 0.5 else 'medium'
+                'confidence': 1.0 if rule_score > 0.5 else 0.7
             }
             
         # 2. XGBoost stage
@@ -71,7 +71,7 @@ class BotDetector:
                 'triggered_rules': [],
                 'xgb_score': xgb_prob,
                 'transformer_score': None,
-                'confidence': 'high'
+                'confidence': 0.95
             }
 
         # 3. Transformer stage (for ambiguous cases)
@@ -109,7 +109,7 @@ class BotDetector:
             'triggered_rules': [],
             'xgb_score': xgb_prob,
             'transformer_score': transformer_prob,
-            'confidence': 'medium'
+            'confidence': 0.8
         }
 
     def predict_batch(self, sessions: list) -> list:
